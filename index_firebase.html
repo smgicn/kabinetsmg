@@ -1925,6 +1925,69 @@
             background: var(--background-soft);
         }
 
+        .pricing-table tr.harga-below-min-bw td.harga-below-min-bw-cell {
+            background-color: #bfdbfe !important;
+            color: #1e3a8a;
+            border-color: #93c5fd;
+            font-weight: 500;
+        }
+
+        .pricing-table tr.harga-below-min-bw td.harga-below-min-bw-cell:first-child {
+            box-shadow: inset 4px 0 0 #2563eb;
+        }
+
+        .pricing-table tr.harga-below-min-bw:hover td.harga-below-min-bw-cell {
+            background-color: #93c5fd !important;
+        }
+
+        .dark-mode .pricing-table tr.harga-below-min-bw td.harga-below-min-bw-cell {
+            background-color: #1e3a8a !important;
+            color: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .dark-mode .pricing-table tr.harga-below-min-bw td.harga-below-min-bw-cell:first-child {
+            box-shadow: inset 4px 0 0 #60a5fa;
+        }
+
+        .dark-mode .pricing-table tr.harga-below-min-bw:hover td.harga-below-min-bw-cell {
+            background-color: #1d4ed8 !important;
+        }
+
+        .harga-downgrade-legend {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e3a8a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .harga-downgrade-legend .legend-swatch {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background-color: #bfdbfe;
+            border: 1.5px solid #2563eb;
+            flex-shrink: 0;
+        }
+
+        .dark-mode .harga-downgrade-legend {
+            background: rgba(30, 58, 138, 0.35);
+            border-color: #3b82f6;
+            color: #dbeafe;
+        }
+
+        .dark-mode .harga-downgrade-legend .legend-swatch {
+            background-color: #1e3a8a;
+            border-color: #60a5fa;
+        }
+
         .sortable {
             cursor: pointer;
             user-select: none;
@@ -3118,8 +3181,12 @@
                         </select>
                         <select class="form-select" id="filterRegional" style="width: auto; min-width: 180px;">
                             <option value="">Semua Regional</option>
-                            <option value="Jawa & Bali">Jawa & Bali</option>
-                            <option value="Sumatera & Kalimantan">Sumatera & Kalimantan</option>
+                            <option value="Jawa & Bali">Jawa &amp; Bali</option>
+                            <option value="NTT">NTT</option>
+                            <option value="Natuna">Natuna</option>
+                            <option value="Sumatera & Kalimantan">Sumatera &amp; Kalimantan</option>
+                            <option value="Indonesia Timur">Indonesia Timur</option>
+                            <option value="Batam">Batam</option>
                         </select>
                         <select class="form-select" id="filterJenis" style="width: auto; min-width: 140px;">
                             <option value="">Semua Jenis</option>
@@ -3181,6 +3248,16 @@
                             </svg>
                             Hapus All
                         </button>
+                    </div>
+
+                    <div class="harga-downgrade-legend" id="hargaDowngradeLegend">
+                        <span class="legend-swatch"></span>
+                        <div class="legend-text">
+                            <strong>Batas Bandwidth Terendah Setelah Downgrade:</strong>
+                            Wilayah <strong>Jawa &amp; Bali, NTT, Natuna</strong> min. <strong>35 Mbps</strong> &bull;
+                            Wilayah <strong>Sumatera &amp; Kalimantan, Indonesia Timur, Batam</strong> min. <strong>20 Mbps</strong>.
+                            <span>(penawaran di bawah bandwidth terendah dilakukan bersifat pengajuan sehingga menunggu persetujuan)</span>
+                        </div>
                     </div>
 
                     <div class="pricing-container">
@@ -3527,8 +3604,12 @@
                         <div class="form-group">
                             <label class="form-label">Regional</label>
                             <select class="form-select" id="hargaRegionalInput" required>
-                                <option value="Jawa & Bali">Jawa & Bali</option>
-                                <option value="Sumatera & Kalimantan">Sumatera & Kalimantan</option>
+                                <option value="Jawa & Bali">Jawa &amp; Bali</option>
+                                <option value="NTT">NTT</option>
+                                <option value="Natuna">Natuna</option>
+                                <option value="Sumatera & Kalimantan">Sumatera &amp; Kalimantan</option>
+                                <option value="Indonesia Timur">Indonesia Timur</option>
+                                <option value="Batam">Batam</option>
                             </select>
                         </div>
                     </div>
@@ -3559,7 +3640,15 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Layanan</label>
-                        <input type="text" class="form-input" id="hargaLayananInput" required>
+                        <input type="text" class="form-input" id="hargaLayananInput" list="hargaLayananSuggestions" placeholder="Contoh: 35 Mbps" required>
+                        <datalist id="hargaLayananSuggestions">
+                            <option value="10 Mbps">
+                            <option value="20 Mbps">
+                            <option value="35 Mbps">
+                            <option value="50 Mbps">
+                            <option value="100 Mbps">
+                            <option value="150 Mbps">
+                        </datalist>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
@@ -6269,6 +6358,182 @@
         // ========================================
         // MODULE: Pricing Management
         // ========================================
+        const CANONICAL_PAKETS = [
+            'REGULER',
+            'HEBAT - 3',
+            'HEBAT - 6',
+            'HEBAT - 12',
+            'HEBAT - 24',
+            'ICONNET BIZ REGULER',
+            'ICONNET BIZ - 3',
+            'ICONNET BIZ - 6',
+            'ICONNET BIZ - 12',
+            'ICONNET BIZ - 24',
+            'UPGRADE HARGA KHUSUS'
+        ];
+
+        const PAKET_ORDER_MAP = {
+            'REGULER': 1,
+            'ICONNET REGULER': 1,
+            'HEBAT 3': 2,
+            'HEBAT 6': 3,
+            'HEBAT 12': 4,
+            'HEBAT 24': 5,
+            'ICONNET BIZ REGULER': 6,
+            'ICONNET BIZ': 6,
+            'BIZ REGULER': 6,
+            'ICONNET BIZ 3': 7,
+            'ICONNET BIZ 6': 8,
+            'ICONNET BIZ 12': 9,
+            'ICONNET BIZ 24': 10,
+            'UPGRADE HARGA KHUSUS': 11
+        };
+
+        const REGIONAL_ORDER_MAP = {
+            'jawa & bali': 1,
+            'jawa dan bali': 1,
+            'jawa bali': 1,
+            'ntt': 2,
+            'nusa tenggara timur': 2,
+            'natuna': 3,
+            'sumatera & kalimantan': 4,
+            'sumatera dan kalimantan': 4,
+            'sumatera kalimantan': 4,
+            'indonesia timur': 5,
+            'batam': 6
+        };
+
+        const BULAN_ORDER_MAP = {
+            'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4,
+            'Mei': 5, 'Juni': 6, 'Juli': 7, 'Agustus': 8,
+            'September': 9, 'Oktober': 10, 'November': 11, 'Desember': 12
+        };
+
+        function normalizePaketName(str) {
+            return (str || '')
+                .toUpperCase()
+                .replace(/\s*-\s*/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function getPaketOrderRank(paket) {
+            return PAKET_ORDER_MAP[normalizePaketName(paket)] || 99;
+        }
+
+        function isPaketFilterMatch(itemPaket, filterPaket) {
+            if (!filterPaket) return true;
+            if (!itemPaket) return false;
+            return itemPaket === filterPaket || normalizePaketName(itemPaket) === normalizePaketName(filterPaket);
+        }
+
+        function extractBandwidthMbps(layanan) {
+            if (!layanan) return null;
+            const str = String(layanan).trim();
+            const gbpsMatch = str.match(/(\d+(?:[.,]\d+)?)\s*gbps/i);
+            if (gbpsMatch) return parseFloat(gbpsMatch[1].replace(',', '.')) * 1000;
+            const mbpsMatch = str.match(/(\d+(?:[.,]\d+)?)\s*mbps/i);
+            if (mbpsMatch) return parseFloat(mbpsMatch[1].replace(',', '.'));
+            const numMatch = str.match(/(\d+(?:[.,]\d+)?)/);
+            if (numMatch) return parseFloat(numMatch[1].replace(',', '.'));
+            return null;
+        }
+
+        /**
+         * Menentukan batas bandwidth terendah setelah downgrade berdasarkan wilayah:
+         * - 35 Mbps untuk Jawa & Bali, NTT, dan Natuna
+         * - 20 Mbps untuk Sumatera & Kalimantan, Indonesia Timur, dan Batam
+         */
+        function getMinDowngradeBandwidth(regional) {
+            if (!regional) return null;
+            const r = String(regional).toLowerCase().replace(/&/g, ' ').replace(/\s+/g, ' ').trim();
+            if (
+                r.includes('jawa') ||
+                r.includes('bali') ||
+                /\bntt\b/.test(r) ||
+                r.includes('nusa tenggara timur') ||
+                r.includes('natuna')
+            ) {
+                return 35;
+            }
+            if (
+                r.includes('sumatera') ||
+                r.includes('sumatra') ||
+                r.includes('kalimantan') ||
+                r.includes('indonesia timur') ||
+                r.includes('indonesia bagian timur') ||
+                r.includes('indotim') ||
+                /\bibt\b/.test(r) ||
+                /\bbatam\b/.test(r)
+            ) {
+                return 20;
+            }
+            return null;
+        }
+
+        function isBelowMinDowngradeBandwidth(harga) {
+            if (!harga) return false;
+            const minBw = getMinDowngradeBandwidth(harga.regional);
+            const bw = extractBandwidthMbps(harga.layanan);
+            if (minBw === null || bw === null) return false;
+            return bw < minBw;
+        }
+
+        function compareHargaDefaultOrder(a, b) {
+            const rankA = getPaketOrderRank(a.paket);
+            const rankB = getPaketOrderRank(b.paket);
+            if (rankA !== rankB) return rankA - rankB;
+
+            if (rankA === 99) {
+                const paketCmp = (a.paket || '').localeCompare(b.paket || '');
+                if (paketCmp !== 0) return paketCmp;
+            }
+
+            const bwA = extractBandwidthMbps(a.layanan);
+            const bwB = extractBandwidthMbps(b.layanan);
+            if (bwA !== null && bwB !== null && bwA !== bwB) return bwA - bwB;
+            if (bwA !== null && bwB === null) return -1;
+            if (bwA === null && bwB !== null) return 1;
+
+            const layananCmp = (a.layanan || '').localeCompare(b.layanan || '');
+            if (layananCmp !== 0) return layananCmp;
+
+            const regKeyA = (a.regional || '').toLowerCase().trim();
+            const regKeyB = (b.regional || '').toLowerCase().trim();
+            const regRankA = REGIONAL_ORDER_MAP[regKeyA] || 99;
+            const regRankB = REGIONAL_ORDER_MAP[regKeyB] || 99;
+            if (regRankA !== regRankB) return regRankA - regRankB;
+
+            const regCmp = (a.regional || '').localeCompare(b.regional || '');
+            if (regCmp !== 0) return regCmp;
+
+            const bulDiff = (BULAN_ORDER_MAP[a.bulan] || 99) - (BULAN_ORDER_MAP[b.bulan] || 99);
+            if (bulDiff !== 0) return bulDiff;
+
+            return (a.jenisPelanggan || '').localeCompare(b.jenisPelanggan || '');
+        }
+
+        function setSelectValueSafely(selectId, value, normalizeFn = null) {
+            const el = document.getElementById(selectId);
+            if (!el) return;
+            el.value = value || '';
+            if (!el.value && value) {
+                if (normalizeFn) {
+                    const normTarget = normalizeFn(value);
+                    const matchedOpt = Array.from(el.options).find(opt => normalizeFn(opt.value) === normTarget);
+                    if (matchedOpt) {
+                        el.value = matchedOpt.value;
+                        return;
+                    }
+                }
+                const opt = document.createElement('option');
+                opt.value = value;
+                opt.textContent = value;
+                el.appendChild(opt);
+                el.value = value;
+            }
+        }
+
         function updateHargaDropdowns() {
             if (!state.hargaLayanan) return;
 
@@ -6277,56 +6542,19 @@
             const jeniss = [...new Set(state.hargaLayanan.map(h => h.jenisPelanggan).filter(Boolean))];
             const dataPakets = [...new Set(state.hargaLayanan.map(h => h.paket).filter(Boolean))];
 
-            const CANONICAL_PAKETS = [
-                'REGULER',
-                'HEBAT - 3',
-                'HEBAT - 6',
-                'HEBAT - 12',
-                'HEBAT - 24',
-                'ICONNET BIZ REGULER',
-                'ICONNET BIZ - 3',
-                'ICONNET BIZ - 6',
-                'ICONNET BIZ - 12',
-                'ICONNET BIZ - 24',
-                'UPGRADE HARGA KHUSUS'
-            ];
-
-            const normalizePaket = (str) => {
-                return (str || '')
-                    .toUpperCase()
-                    .replace(/\s*-\s*/g, ' ')
-                    .replace(/\s+/g, ' ')
-                    .trim();
-            };
-
-            const paketOrderMap = {
-                'REGULER': 1,
-                'HEBAT 3': 2,
-                'HEBAT 6': 3,
-                'HEBAT 12': 4,
-                'HEBAT 24': 5,
-                'ICONNET BIZ REGULER': 6,
-                'ICONNET BIZ': 6,
-                'ICONNET BIZ 3': 7,
-                'ICONNET BIZ 6': 8,
-                'ICONNET BIZ 12': 9,
-                'ICONNET BIZ 24': 10,
-                'UPGRADE HARGA KHUSUS': 11
-            };
-
             // Susun daftar paket: sediakan paket standar yang diminta, ditambah paket kustom lain dari data
             const pakets = [...CANONICAL_PAKETS];
             dataPakets.forEach(dp => {
-                const normDP = normalizePaket(dp);
-                const alreadyCovered = pakets.some(p => normalizePaket(p) === normDP);
+                const normDP = normalizePaketName(dp);
+                const alreadyCovered = pakets.some(p => normalizePaketName(p) === normDP);
                 if (!alreadyCovered) {
                     pakets.push(dp);
                 }
             });
 
             pakets.sort((a, b) => {
-                const orderA = paketOrderMap[normalizePaket(a)] || 99;
-                const orderB = paketOrderMap[normalizePaket(b)] || 99;
+                const orderA = getPaketOrderRank(a);
+                const orderB = getPaketOrderRank(b);
                 if (orderA !== orderB) return orderA - orderB;
                 return a.localeCompare(b);
             });
@@ -6342,15 +6570,19 @@
                     optionEl.textContent = opt;
                     el.appendChild(optionEl);
                 });
-                if (currentVal && options.some(opt => opt === currentVal || normalizePaket(opt) === normalizePaket(currentVal))) {
-                    const matched = options.find(opt => opt === currentVal) || options.find(opt => normalizePaket(opt) === normalizePaket(currentVal));
+                if (currentVal && options.some(opt => opt === currentVal || normalizePaketName(opt) === normalizePaketName(currentVal))) {
+                    const matched = options.find(opt => opt === currentVal) || options.find(opt => normalizePaketName(opt) === normalizePaketName(currentVal));
                     if (matched) el.value = matched;
                 }
             };
 
-            const bulanOrder = { 'Januari': 1, 'Februari': 2, 'Maret': 3, 'April': 4, 'Mei': 5, 'Juni': 6, 'Juli': 7, 'Agustus': 8, 'September': 9, 'Oktober': 10, 'November': 11, 'Desember': 12 };
-            bulans.sort((a, b) => (bulanOrder[a] || 99) - (bulanOrder[b] || 99));
-            regionals.sort();
+            bulans.sort((a, b) => (BULAN_ORDER_MAP[a] || 99) - (BULAN_ORDER_MAP[b] || 99));
+            regionals.sort((a, b) => {
+                const rankA = REGIONAL_ORDER_MAP[(a || '').toLowerCase().trim()] || 99;
+                const rankB = REGIONAL_ORDER_MAP[(b || '').toLowerCase().trim()] || 99;
+                if (rankA !== rankB) return rankA - rankB;
+                return a.localeCompare(b);
+            });
             jeniss.sort();
 
             updateSelect('filterBulan', 'Semua Bulan', bulans);
@@ -6376,19 +6608,25 @@
             if (bulan) filtered = filtered.filter(h => h.bulan === bulan);
             if (regional) filtered = filtered.filter(h => h.regional === regional);
             if (jenis) filtered = filtered.filter(h => h.jenisPelanggan === jenis);
-            if (paket) {
-                const normFilter = paket.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                filtered = filtered.filter(h => {
-                    if (!h.paket) return false;
-                    if (h.paket === paket) return true;
-                    const normH = h.paket.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    return normH === normFilter;
-                });
-            }
+            if (paket) filtered = filtered.filter(h => isPaketFilterMatch(h.paket, paket));
 
-            // Apply sorting
+            // Apply sorting: gunakan urutan otomatis Paket -> Bandwidth secara default
             if (state.sorting.column) {
                 filtered.sort((a, b) => {
+                    if (state.sorting.column === 'paket') {
+                        const rankA = getPaketOrderRank(a.paket);
+                        const rankB = getPaketOrderRank(b.paket);
+                        let cmp = rankA - rankB;
+                        if (cmp === 0 && rankA === 99) cmp = (a.paket || '').localeCompare(b.paket || '');
+                        if (cmp === 0) {
+                            const bwA = extractBandwidthMbps(a.layanan) ?? Number.MAX_SAFE_INTEGER;
+                            const bwB = extractBandwidthMbps(b.layanan) ?? Number.MAX_SAFE_INTEGER;
+                            cmp = bwA - bwB;
+                        }
+                        if (cmp !== 0) return state.sorting.asc ? cmp : -cmp;
+                        return compareHargaDefaultOrder(a, b);
+                    }
+
                     let valA = a[state.sorting.column];
                     let valB = b[state.sorting.column];
 
@@ -6399,11 +6637,17 @@
 
                     if (valA < valB) return state.sorting.asc ? -1 : 1;
                     if (valA > valB) return state.sorting.asc ? 1 : -1;
-                    return 0;
+                    return compareHargaDefaultOrder(a, b);
                 });
+            } else {
+                filtered.sort(compareHargaDefaultOrder);
             }
 
             const totalPages = Math.ceil(filtered.length / CONFIG.ITEMS_PER_PAGE);
+            if (!state.pagination.harga || state.pagination.harga < 1) state.pagination.harga = 1;
+            if (state.pagination.harga > totalPages && totalPages > 0) {
+                state.pagination.harga = totalPages;
+            }
             const start = (state.pagination.harga - 1) * CONFIG.ITEMS_PER_PAGE;
             const paginated = filtered.slice(start, start + CONFIG.ITEMS_PER_PAGE);
 
@@ -6415,18 +6659,25 @@
                 tbody.innerHTML = paginated.map(harga => {
                     const ppn = Math.round((harga.biayaPasang + harga.hargaPaket) * 0.11);
                     const total = harga.biayaPasang + harga.hargaPaket + ppn;
+                    const minBw = getMinDowngradeBandwidth(harga.regional);
+                    const isBelowMin = isBelowMinDowngradeBandwidth(harga);
+                    const rowClass = isBelowMin ? ' class="harga-below-min-bw"' : '';
+                    const cellClass = isBelowMin ? ' class="harga-below-min-bw-cell"' : '';
+                    const rowTitle = isBelowMin
+                        ? ` title="Bandwidth di bawah batas terendah setelah downgrade (${minBw} Mbps untuk ${escapeHtml(harga.regional)})"`
+                        : '';
 
                     return `
-                    <tr>
-                        <td>${escapeHtml(harga.regional)}</td>
-                        <td>${escapeHtml(harga.paket)}</td>
-                        <td>${escapeHtml(harga.layanan)}</td>
-                        <td>${formatCurrency(harga.biayaPasang)}</td>
-                        <td>${formatCurrency(harga.hargaPaket)}</td>
-                        <td>${formatCurrency(ppn)}</td>
-                        <td>${formatCurrency(total)}</td>
+                    <tr${rowClass}${rowTitle}>
+                        <td${cellClass}>${escapeHtml(harga.regional)}</td>
+                        <td${cellClass}>${escapeHtml(harga.paket)}</td>
+                        <td${cellClass}>${escapeHtml(harga.layanan)}</td>
+                        <td${cellClass}>${formatCurrency(harga.biayaPasang)}</td>
+                        <td${cellClass}>${formatCurrency(harga.hargaPaket)}</td>
+                        <td${cellClass}>${formatCurrency(ppn)}</td>
+                        <td${cellClass}>${formatCurrency(total)}</td>
                         ${state.role === 'admin' ? `
-                            <td>
+                            <td class="harga-action-cell">
                                 <button class="btn btn-secondary" data-edit-harga="${harga.id}" style="padding: 6px 12px; font-size: 12px;">Edit</button>
                                 <button class="btn btn-danger" data-delete-harga="${harga.id}" style="padding: 6px 12px; font-size: 12px;">Hapus</button>
                             </td>
@@ -6505,6 +6756,18 @@
             showToast('Catatan Harga Layanan berhasil disimpan!', 'success');
         }
 
+        function updatePricingSortIcons() {
+            document.querySelectorAll('#pricingTableHead .sortable').forEach(th => {
+                const icon = th.querySelector('.sort-icon');
+                if (!icon) return;
+                if (state.sorting.column === th.dataset.sort) {
+                    icon.textContent = state.sorting.asc ? '↑' : '↓';
+                } else {
+                    icon.textContent = '↕';
+                }
+            });
+        }
+
         function sortPricing(column) {
             if (state.sorting.column === column) {
                 state.sorting.asc = !state.sorting.asc;
@@ -6512,6 +6775,7 @@
                 state.sorting.column = column;
                 state.sorting.asc = true;
             }
+            updatePricingSortIcons();
             renderPricingTable();
         }
 
@@ -6520,19 +6784,10 @@
                 const harga = state.hargaLayanan.find(h => h.id === id);
                 document.getElementById('hargaModalTitle').innerText = 'Edit Harga';
                 document.getElementById('hargaId').value = harga.id;
-                document.getElementById('hargaBulanInput').value = harga.bulan;
-                document.getElementById('hargaRegionalInput').value = harga.regional;
-                document.getElementById('hargaJenisInput').value = harga.jenisPelanggan;
-                const paketSelect = document.getElementById('hargaPaketInput');
-                paketSelect.value = harga.paket;
-                if (!paketSelect.value && harga.paket) {
-                    const norm = harga.paket.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    const matchedOpt = Array.from(paketSelect.options).find(opt => {
-                        const normOpt = opt.value.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                        return normOpt === norm;
-                    });
-                    if (matchedOpt) paketSelect.value = matchedOpt.value;
-                }
+                setSelectValueSafely('hargaBulanInput', harga.bulan);
+                setSelectValueSafely('hargaRegionalInput', harga.regional);
+                setSelectValueSafely('hargaJenisInput', harga.jenisPelanggan);
+                setSelectValueSafely('hargaPaketInput', harga.paket, normalizePaketName);
                 document.getElementById('hargaLayananInput').value = harga.layanan;
                 document.getElementById('hargaBiayaInput').value = harga.biayaPasang;
                 document.getElementById('hargaPaketPriceInput').value = harga.hargaPaket;
@@ -6569,6 +6824,7 @@
             await syncToServer();
 
             document.getElementById('hargaModal').classList.remove('active');
+            updateHargaDropdowns();
             renderPricingTable();
             showToast('Harga berhasil disimpan!', 'success');
         }
@@ -6578,6 +6834,7 @@
                 state.hargaLayanan = state.hargaLayanan.filter(h => h.id !== id);
                 saveAllData();
                 await syncToServer();
+                updateHargaDropdowns();
                 renderPricingTable();
                 showToast('Harga dihapus!', 'success');
             }
@@ -6596,6 +6853,16 @@
                 renderPricingTable();
                 showToast('Semua data harga layanan berhasil dihapus!', 'success');
             }
+        }
+
+        function filterHargaByCriteria(items, { bulan, regional, jenis, paket }) {
+            return (items || []).filter(h => {
+                if (bulan && h.bulan !== bulan) return false;
+                if (regional && h.regional !== regional) return false;
+                if (jenis && h.jenisPelanggan !== jenis) return false;
+                if (paket && !isPaketFilterMatch(h.paket, paket)) return false;
+                return true;
+            });
         }
 
         async function deleteFilteredHarga() {
@@ -6620,17 +6887,7 @@
                 return;
             }
 
-            const toDelete = state.hargaLayanan.filter(h => {
-                if (bulan && h.bulan !== bulan) return false;
-                if (regional && h.regional !== regional) return false;
-                if (jenis && h.jenisPelanggan !== jenis) return false;
-                if (paket) {
-                    const normFilter = paket.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    const normH = (h.paket || '').toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    if (h.paket !== paket && normH !== normFilter) return false;
-                }
-                return true;
-            });
+            const toDelete = filterHargaByCriteria(state.hargaLayanan, { bulan, regional, jenis, paket });
 
             if (toDelete.length === 0) {
                 showToast('Tidak ada data harga yang sesuai dengan filter saat ini!', 'warning');
@@ -6656,17 +6913,7 @@
             const jenis = document.getElementById('bulkDeleteJenis')?.value;
             const paket = document.getElementById('bulkDeletePaket')?.value;
 
-            const toDelete = (state.hargaLayanan || []).filter(h => {
-                if (bulan && h.bulan !== bulan) return false;
-                if (regional && h.regional !== regional) return false;
-                if (jenis && h.jenisPelanggan !== jenis) return false;
-                if (paket) {
-                    const normFilter = paket.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    const normH = (h.paket || '').toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    if (h.paket !== paket && normH !== normFilter) return false;
-                }
-                return true;
-            });
+            const toDelete = filterHargaByCriteria(state.hargaLayanan, { bulan, regional, jenis, paket });
 
             const activeFilters = [];
             if (bulan) activeFilters.push(`Bulan: ${bulan}`);
@@ -6725,17 +6972,7 @@
                 return;
             }
 
-            const toDelete = state.hargaLayanan.filter(h => {
-                if (bulan && h.bulan !== bulan) return false;
-                if (regional && h.regional !== regional) return false;
-                if (jenis && h.jenisPelanggan !== jenis) return false;
-                if (paket) {
-                    const normFilter = paket.toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    const normH = (h.paket || '').toUpperCase().replace(/\s*-\s*/g, ' ').replace(/\s+/g, ' ').trim();
-                    if (h.paket !== paket && normH !== normFilter) return false;
-                }
-                return true;
-            });
+            const toDelete = filterHargaByCriteria(state.hargaLayanan, { bulan, regional, jenis, paket });
 
             if (toDelete.length === 0) {
                 showToast('Tidak ada data harga yang sesuai dengan filter yang dipilih!', 'warning');
@@ -7272,17 +7509,22 @@
             document.getElementById('parsedCount').textContent = parsedData.length;
 
             const tbody = document.getElementById('parsedTableBody');
-            tbody.innerHTML = parsedData.slice(0, 10).map(d => `
-            <tr>
-                <td>${d.regional}</td>
-                <td>${d.paket}</td>
-                <td>${d.layanan}</td>
-                <td>${formatCurrency(d.biayaPasang)}</td>
-                <td>${formatCurrency(d.hargaPaket)}</td>
-                <td>${formatCurrency(Math.round((d.biayaPasang + d.hargaPaket) * 0.11))}</td>
-                <td>${formatCurrency(d.biayaPasang + d.hargaPaket + Math.round((d.biayaPasang + d.hargaPaket) * 0.11))}</td>
+            tbody.innerHTML = parsedData.slice(0, 10).map(d => {
+                const isBelowMin = isBelowMinDowngradeBandwidth(d);
+                const rowClass = isBelowMin ? ' class="harga-below-min-bw"' : '';
+                const cellClass = isBelowMin ? ' class="harga-below-min-bw-cell"' : '';
+                return `
+            <tr${rowClass}>
+                <td${cellClass}>${escapeHtml(d.regional)}</td>
+                <td${cellClass}>${escapeHtml(d.paket)}</td>
+                <td${cellClass}>${escapeHtml(d.layanan)}</td>
+                <td${cellClass}>${formatCurrency(d.biayaPasang)}</td>
+                <td${cellClass}>${formatCurrency(d.hargaPaket)}</td>
+                <td${cellClass}>${formatCurrency(Math.round((d.biayaPasang + d.hargaPaket) * 0.11))}</td>
+                <td${cellClass}>${formatCurrency(d.biayaPasang + d.hargaPaket + Math.round((d.biayaPasang + d.hargaPaket) * 0.11))}</td>
             </tr>
-        `).join('');
+        `;
+            }).join('');
 
             document.getElementById('parsedDataPreview').style.display = 'block';
         }
@@ -8560,11 +8802,17 @@
                 th.addEventListener('click', () => sortPricing(th.dataset.sort));
             });
 
-            // User filters
-            document.getElementById('filterBulan').addEventListener('change', renderPricingTable);
-            document.getElementById('filterRegional').addEventListener('change', renderPricingTable);
-            document.getElementById('filterJenis').addEventListener('change', renderPricingTable);
-            document.getElementById('filterPaket').addEventListener('change', renderPricingTable);
+            // User filters: reset halaman ke 1 & gunakan urutan otomatis Paket -> Bandwidth
+            const handleHargaFilterChange = () => {
+                state.pagination.harga = 1;
+                state.sorting.column = null;
+                state.sorting.asc = true;
+                updatePricingSortIcons();
+                renderPricingTable();
+            };
+            ['filterBulan', 'filterRegional', 'filterJenis', 'filterPaket'].forEach(id => {
+                document.getElementById(id)?.addEventListener('change', handleHargaFilterChange);
+            });
 
             // Delegate events for dynamic content
             document.addEventListener('click', (e) => {
