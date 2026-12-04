@@ -6864,9 +6864,9 @@
             const jenis = document.getElementById('filterJenis')?.value;
             const paket = document.getElementById('filterPaket')?.value;
 
-            if (bulan) filtered = filtered.filter(h => h.bulan === bulan);
-            if (regional) filtered = filtered.filter(h => h.regional === regional);
-            if (jenis) filtered = filtered.filter(h => h.jenisPelanggan === jenis);
+            if (bulan) filtered = filtered.filter(h => (h.bulan || '').trim().toLowerCase() === bulan.trim().toLowerCase());
+            if (regional) filtered = filtered.filter(h => (h.regional || '').trim().toLowerCase() === regional.trim().toLowerCase());
+            if (jenis) filtered = filtered.filter(h => (h.jenisPelanggan || '').trim().toLowerCase() === jenis.trim().toLowerCase());
             if (paket) filtered = filtered.filter(h => isPaketFilterMatch(h.paket, paket));
 
             // Apply sorting: gunakan urutan otomatis Paket -> Bandwidth secara default
@@ -7740,6 +7740,43 @@
         // ========================================
         let parsedData = [];
 
+        function parsePastedPrice(val) {
+            const digits = String(val || '').replace(/[^\d]/g, '');
+            return digits ? parseInt(digits, 10) : 0;
+        }
+
+        function parsePastedPricingText(text) {
+            const lines = String(text || '').split(/\r?\n/).filter(line => line.trim());
+            const results = [];
+
+            lines.forEach((line, idx) => {
+                let delimiter = '|';
+                if (!line.includes('|')) {
+                    if (line.includes('\t')) delimiter = '\t';
+                    else if (line.includes(';')) delimiter = ';';
+                }
+                const parts = line.split(delimiter).map(p => p.trim());
+                if (parts.length >= 7) {
+                    if (idx === 0 && parts[0].toLowerCase() === 'bulan' && parts[1].toLowerCase() === 'regional') {
+                        return;
+                    }
+                    const rawLayanan = parts[4];
+                    const layanan = /^\d+(?:[.,]\d+)?$/.test(rawLayanan) ? `${rawLayanan} Mbps` : rawLayanan;
+                    results.push({
+                        bulan: parts[0],
+                        regional: parts[1],
+                        jenisPelanggan: parts[2],
+                        paket: parts[3],
+                        layanan,
+                        biayaPasang: parsePastedPrice(parts[5]),
+                        hargaPaket: parsePastedPrice(parts[6])
+                    });
+                }
+            });
+
+            return results;
+        }
+
         function previewParsedData() {
             const text = document.getElementById('pasteDataInput').value.trim();
             if (!text) {
@@ -7747,23 +7784,10 @@
                 return;
             }
 
-            const lines = text.split('\n').filter(line => line.trim());
-            parsedData = [];
-
-            lines.forEach(line => {
-                const parts = line.split('|').map(p => p.trim());
-                if (parts.length >= 7) {
-                    parsedData.push({
-                        bulan: parts[0],
-                        regional: parts[1],
-                        jenisPelanggan: parts[2],
-                        paket: parts[3],
-                        layanan: parts[4], // Speed value
-                        biayaPasang: parseInt(parts[5]) || 0,
-                        hargaPaket: parseInt(parts[6]) || 0
-                    });
-                }
-            });
+            parsedData = parsePastedPricingText(text);
+            if (parsedData.length === 0) {
+                showToast('Format data tidak terbaca. Gunakan pemisah "|" atau copy-paste langsung dari Excel (7 kolom).', 'warning');
+            }
 
             document.getElementById('parsedCount').textContent = parsedData.length;
 
@@ -7790,7 +7814,14 @@
 
         async function importParsedData() {
             if (parsedData.length === 0) {
-                showToast('Tidak ada data untuk di-import', 'warning');
+                const rawText = document.getElementById('pasteDataInput').value.trim();
+                if (rawText) {
+                    parsedData = parsePastedPricingText(rawText);
+                }
+            }
+
+            if (parsedData.length === 0) {
+                showToast('Tidak ada data valid untuk di-import. Pastikan ada 7 kolom dipisahkan "|" atau Tab dari Excel.', 'warning');
                 return;
             }
 
@@ -7799,7 +7830,7 @@
                 state.hargaLayanan.push(data);
             });
 
-            saveAllData();
+            state.updatedAt = Date.now();
             await syncToServer();
 
             const importedCount = parsedData.length;
@@ -7808,6 +7839,7 @@
             document.getElementById('parsedDataPreview').style.display = 'none';
             parsedData = [];
 
+            state.pagination.harga = 1;
             updateHargaDropdowns();
             renderPricingTable();
             showToast(`${importedCount} data berhasil di-import!`, 'success');
