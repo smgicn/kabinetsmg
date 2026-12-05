@@ -1942,6 +1942,64 @@
             display: block;
         }
 
+        .content-text a[data-card-link],
+        .content-text a[href^="#card-"],
+        .internal-card-link {
+            color: var(--primary);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            background: rgba(37, 99, 235, 0.08);
+            padding: 1px 6px;
+            border-radius: 6px;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .content-text a[data-card-link]:hover,
+        .content-text a[href^="#card-"]:hover,
+        .internal-card-link:hover {
+            background: rgba(37, 99, 235, 0.16);
+        }
+
+        .dark-mode .content-text a[data-card-link],
+        .dark-mode .content-text a[href^="#card-"],
+        .dark-mode .internal-card-link {
+            color: #60a5fa !important;
+            background: rgba(59, 130, 246, 0.16);
+        }
+
+        .card-link-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--background);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+        }
+
+        .card-link-item:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .card-link-item-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .card-link-item-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
         .content-text h1, .content-text h2, .content-text h3 {
             margin: 0;
             padding: 0;
@@ -3896,6 +3954,7 @@
                             <button type="button" class="btn btn-secondary" data-rtf="insertUnorderedList">•</button>
                             <button type="button" class="btn btn-secondary" data-rtf="insertOrderedList">1.</button>
                             <button type="button" class="btn btn-secondary" data-rtf="createLink" title="Tambah Link">🔗</button>
+                            <button type="button" class="btn btn-secondary" data-rtf="linkCard" title="Hyperlink ke Card Konten Lain">🔗 Card</button>
                             <button type="button" class="btn btn-secondary" data-rtf="unlink" title="Hapus Link">⎌</button>
                             <button type="button" class="btn btn-secondary" data-rtf="insertTable" title="Tambah Tabel Baru">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3946,6 +4005,35 @@
             <div class="modal-footer">
                 <button class="btn btn-secondary" id="cancelContentBtn">Batal</button>
                 <button class="btn btn-primary" id="saveContentBtn">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Link Picker Modal -->
+    <div id="cardLinkModal" class="modal-overlay" style="z-index: 2100;">
+        <div class="modal" style="max-width: 560px;">
+            <div class="modal-header">
+                <h2>Hyperlink ke Card Konten</h2>
+                <button class="modal-close" id="closeCardLinkModal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Teks Hyperlink (opsional)</label>
+                    <input type="text" class="form-input" id="cardLinkTextInput" placeholder="Kosongkan untuk memakai judul card tujuan">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Cari &amp; Pilih Card Tujuan</label>
+                    <input type="text" class="form-input" id="cardLinkSearchInput" placeholder="Ketik judul atau klasifikasi card...">
+                </div>
+                <div id="cardLinkList" style="max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: var(--background-soft);"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelCardLinkBtn">Batal</button>
             </div>
         </div>
     </div>
@@ -6345,11 +6433,11 @@
             `;
         }
 
-        function renderContentList() {
-            const searchTerm = document.getElementById('contentSearch').value.trim();
+        function getFilteredSortedContents() {
+            const searchTerm = (document.getElementById('contentSearch')?.value || '').trim();
             const lowerSearch = searchTerm.toLowerCase();
 
-            let filtered = state.contents.filter(c => {
+            const filtered = state.contents.filter(c => {
                 const matchesFilter = isContentInFilter(c, state.filter.active);
                 if (!matchesFilter) return false;
                 if (!searchTerm) return true;
@@ -6397,6 +6485,140 @@
 
                 return (a.title || '').localeCompare(b.title || '', 'id', { numeric: true, sensitivity: 'base' });
             });
+
+            return { filtered, searchTerm, lowerSearch };
+        }
+
+        function navigateToContentCard(targetId) {
+            const target = state.contents.find(c => String(c.id) === String(targetId));
+            if (!target) {
+                showToast('Card tujuan tidak ditemukan atau sudah dihapus', 'warning');
+                return;
+            }
+
+            showSection('konten');
+
+            const searchInput = document.getElementById('contentSearch');
+            const currentSearch = (searchInput?.value || '').trim();
+            if (currentSearch && !isContentSearchMatch(target, currentSearch)) {
+                searchInput.value = '';
+                const clearBtn = document.getElementById('clearContentSearch');
+                if (clearBtn) clearBtn.style.display = 'none';
+            }
+
+            if (state.filter.active !== 'all' && !isContentInFilter(target, state.filter.active)) {
+                state.filter.active = 'all';
+                document.querySelectorAll('#classificationFilter .filter-pill, #classificationSidebarList .filter-pill').forEach(pill => {
+                    pill.classList.toggle('active', pill.dataset.filter === 'all');
+                });
+            }
+
+            const { filtered } = getFilteredSortedContents();
+            const idx = filtered.findIndex(c => String(c.id) === String(targetId));
+            if (idx !== -1) {
+                state.pagination.content = Math.floor(idx / CONFIG.ITEMS_PER_PAGE) + 1;
+            }
+
+            state.expandedContentIds.add(String(targetId));
+            saveExpandedState();
+            renderContentList();
+
+            setTimeout(() => {
+                const targetCard = document.querySelector(`.content-card[data-id="${CSS.escape(String(targetId))}"]`);
+                if (targetCard) {
+                    targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    targetCard.classList.add('search-active');
+                    setTimeout(() => targetCard.classList.remove('search-active'), 2500);
+                }
+            }, 80);
+        }
+
+        let savedCardLinkRange = null;
+
+        function openCardLinkModal() {
+            const editor = document.getElementById('contentTextInput');
+            const selection = window.getSelection();
+            let selectedText = '';
+
+            if (selection && selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                if (editor && editor.contains(range.commonAncestorContainer)) {
+                    savedCardLinkRange = range.cloneRange();
+                    selectedText = range.toString().trim();
+                } else {
+                    savedCardLinkRange = null;
+                }
+            } else {
+                savedCardLinkRange = null;
+            }
+
+            const textInput = document.getElementById('cardLinkTextInput');
+            const searchInput = document.getElementById('cardLinkSearchInput');
+            if (textInput) textInput.value = selectedText;
+            if (searchInput) searchInput.value = '';
+
+            renderCardLinkOptions('');
+            document.getElementById('cardLinkModal').classList.add('active');
+            setTimeout(() => searchInput?.focus(), 50);
+        }
+
+        function renderCardLinkOptions(query = '') {
+            const container = document.getElementById('cardLinkList');
+            if (!container) return;
+
+            const currentEditId = document.getElementById('contentId')?.value || '';
+            const q = query.trim().toLowerCase();
+
+            const candidates = state.contents
+                .filter(c => String(c.id) !== String(currentEditId))
+                .filter(c => {
+                    if (!q) return true;
+                    const title = (c.title || '').toLowerCase();
+                    const cls = Array.isArray(c.classification) ? c.classification.join(' ').toLowerCase() : String(c.classification || '').toLowerCase();
+                    return title.includes(q) || cls.includes(q);
+                });
+
+            if (candidates.length === 0) {
+                container.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px;">Tidak ada card konten yang cocok</div>';
+                return;
+            }
+
+            container.innerHTML = candidates.map(card => {
+                const clsText = Array.isArray(card.classification) ? card.classification.join(', ') : (card.classification || 'Tanpa Klasifikasi');
+                const statusText = (card.status === 'tidak_berlaku' || card.status === 'tidak-berlaku') ? 'Tidak Berlaku' : 'Berlaku';
+                return `
+                    <button type="button" class="card-link-item" data-pick-card-id="${escapeHtml(card.id)}">
+                        <span class="card-link-item-title">${escapeHtml(card.title || '(Tanpa Judul)')}</span>
+                        <span class="card-link-item-meta">${escapeHtml(clsText)} • ${statusText}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function insertCardHyperlink(targetId) {
+            const target = state.contents.find(c => String(c.id) === String(targetId));
+            if (!target) return;
+
+            const editor = document.getElementById('contentTextInput');
+            const customLabel = (document.getElementById('cardLinkTextInput')?.value || '').trim();
+            const linkLabel = customLabel || target.title || 'Lihat Card';
+
+            editor.focus();
+            const selection = window.getSelection();
+            if (savedCardLinkRange) {
+                selection.removeAllRanges();
+                selection.addRange(savedCardLinkRange);
+            }
+
+            const linkHtml = `<a href="#card-${escapeHtml(target.id)}" data-card-link="${escapeHtml(target.id)}" class="internal-card-link">${escapeHtml(linkLabel)}</a>&nbsp;`;
+            document.execCommand('insertHTML', false, linkHtml);
+
+            document.getElementById('cardLinkModal').classList.remove('active');
+            savedCardLinkRange = null;
+        }
+
+        function renderContentList() {
+            const { filtered, searchTerm } = getFilteredSortedContents();
 
             const totalPages = Math.ceil(filtered.length / CONFIG.ITEMS_PER_PAGE);
             const start = (state.pagination.content - 1) * CONFIG.ITEMS_PER_PAGE;
@@ -8521,6 +8743,25 @@
 
             // Modal close buttons
             document.getElementById('closeContentModal').addEventListener('click', () => document.getElementById('contentModal').classList.remove('active'));
+            document.getElementById('closeCardLinkModal')?.addEventListener('click', () => document.getElementById('cardLinkModal').classList.remove('active'));
+            document.getElementById('cancelCardLinkBtn')?.addEventListener('click', () => document.getElementById('cardLinkModal').classList.remove('active'));
+            document.getElementById('cardLinkSearchInput')?.addEventListener('input', (e) => renderCardLinkOptions(e.target.value));
+            document.getElementById('cardLinkList')?.addEventListener('click', (e) => {
+                const item = e.target.closest('[data-pick-card-id]');
+                if (item) {
+                    insertCardHyperlink(item.dataset.pickCardId);
+                }
+            });
+            document.addEventListener('click', (e) => {
+                const cardLink = e.target.closest('a[data-card-link], a[href^="#card-"]');
+                if (!cardLink) return;
+                if (cardLink.closest('[contenteditable="true"]')) return;
+                e.preventDefault();
+                const targetId = cardLink.getAttribute('data-card-link') || (cardLink.getAttribute('href') || '').replace(/^#card-/, '');
+                if (targetId) {
+                    navigateToContentCard(targetId);
+                }
+            });
             document.getElementById('closeHargaModal').addEventListener('click', () => document.getElementById('hargaModal').classList.remove('active'));
             document.getElementById('closeClassificationModal').addEventListener('click', () => document.getElementById('classificationModal').classList.remove('active'));
             document.getElementById('closeFeedbackModal').addEventListener('click', () => document.getElementById('feedbackModal').classList.remove('active'));
@@ -8593,6 +8834,9 @@
                             const linkHtml = `<a href="${url}" target="_blank">${selectedText || url}</a>`;
                             document.execCommand('insertHTML', false, linkHtml);
                         }
+                    } else if (command === 'linkCard') {
+                        openCardLinkModal();
+                        return;
                     } else if (command === 'indent') {
                         const selection = window.getSelection();
                         if (selection.rangeCount > 0) {
