@@ -1551,12 +1551,12 @@
         .dark-mode .content-text table th:not([data-cell-bg]) {
             background-color: var(--background-soft) !important;
             color: var(--text-primary) !important;
-            border-color: var(--border) !important;
+            border: 2px solid #ffffff !important;
         }
 
         .dark-mode .content-text table td:not([data-cell-bg]) {
             color: var(--text-primary) !important;
-            border-color: var(--border) !important;
+            border: 2px solid #ffffff !important;
         }
 
         .content-text table th[data-cell-bg="red"], .content-text table td[data-cell-bg="red"],
@@ -1967,7 +1967,7 @@
 
         .content-text table th,
         .content-text table td {
-            border: 1px solid var(--border);
+            border: 2px solid #475569 !important;
             padding: 10px;
             text-align: left;
         }
@@ -2957,7 +2957,7 @@
         .form-textarea table td,
         .content-text table th,
         .content-text table td {
-            border: 1px solid var(--border, #cbd5e1);
+            border: 2px solid #475569 !important;
             padding: 8px 10px;
             text-align: left;
             min-width: 30px;
@@ -2975,17 +2975,22 @@
             outline-offset: 2px;
         }
 
-        .dark-mode .form-textarea table th,
-        .dark-mode .content-text table th {
+        .dark-mode .form-textarea table th:not([data-cell-bg]),
+        .dark-mode .content-text table th:not([data-cell-bg]) {
             background-color: var(--background-soft) !important;
             color: var(--text-primary) !important;
-            border-color: var(--border) !important;
         }
 
-        .dark-mode .form-textarea table td,
-        .dark-mode .content-text table td {
+        .dark-mode .form-textarea table td:not([data-cell-bg]),
+        .dark-mode .content-text table td:not([data-cell-bg]) {
             color: var(--text-primary) !important;
-            border-color: var(--border) !important;
+        }
+
+        .dark-mode .form-textarea table th,
+        .dark-mode .form-textarea table td,
+        .dark-mode .content-text table th,
+        .dark-mode .content-text table td {
+            border: 2px solid #ffffff !important;
         }
 
         /* Floating Table Action Toolbar */
