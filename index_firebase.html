@@ -1825,6 +1825,110 @@
             color: var(--text-muted);
         }
 
+        .btn-back-prev-card {
+            background: rgba(37, 99, 235, 0.12);
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.3);
+            font-weight: 600;
+        }
+
+        .btn-back-prev-card:hover {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .dark-mode .btn-back-prev-card {
+            background: rgba(59, 130, 246, 0.2);
+            color: #93c5fd;
+            border-color: rgba(96, 165, 250, 0.4);
+        }
+
+        .dark-mode .btn-back-prev-card:hover {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .card-back-float-bar {
+            position: fixed;
+            bottom: 24px;
+            left: 24px;
+            z-index: 1200;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: var(--background);
+            border: 1px solid var(--primary);
+            border-radius: 999px;
+            padding: 6px 8px 6px 14px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+            max-width: min(420px, calc(100vw - 100px));
+        }
+
+        .card-back-float-bar.visible {
+            display: flex;
+        }
+
+        .card-back-float-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 6px;
+            min-width: 0;
+            text-align: left;
+        }
+
+        .card-back-float-btn span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .card-back-float-dismiss {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: none;
+            background: var(--background-soft);
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-back-float-dismiss:hover {
+            background: var(--border);
+            color: var(--text-primary);
+        }
+
+        .dark-mode .card-back-float-bar {
+            background: #1e293b;
+            border-color: #60a5fa;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .dark-mode .card-back-float-btn {
+            color: #93c5fd;
+        }
+
+        @media (max-width: 768px) {
+            .card-back-float-bar {
+                bottom: 74px;
+                left: 12px;
+                max-width: calc(100vw - 84px);
+            }
+        }
+
         .content-text h1,
         .content-text h2,
         .content-text h3 {
@@ -3653,6 +3757,18 @@
                 </div>
             </section>
         </main>
+
+        <!-- Back to Previous Card Floating Bar -->
+        <div id="cardBackFloatBar" class="card-back-float-bar" role="region" aria-label="Kembali ke card sebelumnya">
+            <button type="button" id="backToPrevCardBtn" class="card-back-float-btn" title="Kembali ke card sebelumnya">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink: 0;">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span id="backToPrevCardLabel">Kembali ke Card Sebelumnya</span>
+            </button>
+            <button type="button" id="dismissCardBackBtn" class="card-back-float-dismiss" title="Tutup tombol kembali">✕</button>
+        </div>
 
         <!-- Kritik Saran FAB -->
         <button id="feedbackFab" class="fab" title="Kritik & Saran">
@@ -5513,6 +5629,10 @@
                 renderFeedbackList();
             }
 
+            if (typeof updateCardBackBar === 'function') {
+                updateCardBackBar(selectedSection);
+            }
+
             updateStickyHeaderHeights();
         }
 
@@ -6249,6 +6369,7 @@
                 <div class="content-subject">${highlightedSubject}</div>
                 <div class="content-actions">
                     ${content.content && content.content.trim() ? `<button class="btn btn-selengkapnya" data-toggle-details="${content.id}">${state.expandedContentIds && state.expandedContentIds.has(String(content.id)) ? 'Tutup' : 'Selengkapnya'}</button>` : ''}
+                    ${typeof cardNavigationHistory !== 'undefined' && cardNavigationHistory.length > 0 && String(content.id) === String(cardNavigationHistory[cardNavigationHistory.length - 1].targetId) ? `<button type="button" class="btn btn-back-prev-card" data-back-prev-card>← Kembali ke Card Sebelumnya</button>` : ''}
                     ${content.externalLinks && content.externalLinks.length > 0 ? content.externalLinks.map((link, linkIdx) => {
                         const linkClasses = ['btn-link-kuning', 'btn-link-hijau', 'btn-link-biru', 'btn-link-ungu'];
                         const colorClass = linkClasses[Math.min(linkIdx, linkClasses.length - 1)];
@@ -6326,12 +6447,91 @@
             return { filtered, searchTerm, lowerSearch };
         }
 
-        function navigateToContentCard(targetId) {
+        let cardNavigationHistory = [];
+
+        function updateCardBackBar(activeSectionOverride = null) {
+            const bar = document.getElementById('cardBackFloatBar');
+            const label = document.getElementById('backToPrevCardLabel');
+            if (!bar || !label) return;
+
+            const activeSection = activeSectionOverride || (document.getElementById('kontenSection')?.classList.contains('hidden') ? 'other' : 'konten');
+            if (activeSection !== 'konten' || cardNavigationHistory.length === 0) {
+                bar.classList.remove('visible');
+                return;
+            }
+
+            const prev = cardNavigationHistory[cardNavigationHistory.length - 1];
+            const prevTitle = prev.sourceTitle || 'Card Sebelumnya';
+            label.textContent = `Kembali ke: ${prevTitle}`;
+            bar.classList.add('visible');
+        }
+
+        function goBackToPreviousCard() {
+            if (cardNavigationHistory.length === 0) return;
+            const prev = cardNavigationHistory.pop();
+            const targetSection = prev.sourceSection || 'konten';
+
+            const searchInput = document.getElementById('contentSearch');
+            if (searchInput && targetSection === 'konten') {
+                searchInput.value = prev.search || '';
+                const clearBtn = document.getElementById('clearContentSearch');
+                if (clearBtn) clearBtn.style.display = searchInput.value ? 'flex' : 'none';
+            }
+
+            if (targetSection === 'konten') {
+                state.filter.active = prev.filter || 'all';
+                document.querySelectorAll('#classificationFilter .filter-pill, #classificationSidebarList .filter-pill').forEach(pill => {
+                    pill.classList.toggle('active', pill.dataset.filter === state.filter.active);
+                });
+                state.pagination.content = prev.page || 1;
+            }
+
+            if (prev.sourceId && prev.wasExpanded) {
+                state.expandedContentIds.add(String(prev.sourceId));
+                saveExpandedState();
+            }
+
+            showSection(targetSection);
+            updateCardBackBar(targetSection);
+
+            setTimeout(() => {
+                if (prev.sourceId) {
+                    const selector = targetSection === 'hotcase'
+                        ? `#hotCaseList .content-card[data-id="${CSS.escape(String(prev.sourceId))}"]`
+                        : `.content-card[data-id="${CSS.escape(String(prev.sourceId))}"]`;
+                    const sourceCard = document.querySelector(selector);
+                    if (sourceCard) {
+                        sourceCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        sourceCard.classList.add('search-active');
+                        setTimeout(() => sourceCard.classList.remove('search-active'), 2000);
+                        return;
+                    }
+                }
+                if (typeof prev.scrollY === 'number') {
+                    window.scrollTo({ top: prev.scrollY, behavior: 'smooth' });
+                }
+            }, 80);
+        }
+
+        function navigateToContentCard(targetId, sourceCardId = null, sourceSection = 'konten') {
             const target = state.contents.find(c => String(c.id) === String(targetId));
             if (!target) {
                 showToast('Card tujuan tidak ditemukan atau sudah dihapus', 'warning');
                 return;
             }
+
+            const sourceCard = sourceCardId ? state.contents.find(c => String(c.id) === String(sourceCardId)) : null;
+            cardNavigationHistory.push({
+                targetId: String(targetId),
+                sourceId: sourceCardId ? String(sourceCardId) : null,
+                sourceTitle: sourceCard?.title || 'Card Sebelumnya',
+                sourceSection: sourceSection || 'konten',
+                filter: state.filter.active,
+                search: document.getElementById('contentSearch')?.value || '',
+                page: state.pagination.content,
+                wasExpanded: sourceCardId ? state.expandedContentIds.has(String(sourceCardId)) : false,
+                scrollY: window.scrollY
+            });
 
             showSection('konten');
 
@@ -6359,6 +6559,7 @@
             state.expandedContentIds.add(String(targetId));
             saveExpandedState();
             renderContentList();
+            updateCardBackBar('konten');
 
             setTimeout(() => {
                 const targetCard = document.querySelector(`.content-card[data-id="${CSS.escape(String(targetId))}"]`);
@@ -8612,14 +8813,28 @@
                     insertCardHyperlink(item.dataset.pickCardId);
                 }
             });
+            document.getElementById('backToPrevCardBtn')?.addEventListener('click', goBackToPreviousCard);
+            document.getElementById('dismissCardBackBtn')?.addEventListener('click', () => {
+                cardNavigationHistory = [];
+                updateCardBackBar();
+                renderContentList();
+            });
             document.addEventListener('click', (e) => {
+                if (e.target.closest('[data-back-prev-card]')) {
+                    e.preventDefault();
+                    goBackToPreviousCard();
+                    return;
+                }
                 const cardLink = e.target.closest('a[data-card-link], a[href^="#card-"]');
                 if (!cardLink) return;
                 if (cardLink.closest('[contenteditable="true"]')) return;
                 e.preventDefault();
                 const targetId = cardLink.getAttribute('data-card-link') || (cardLink.getAttribute('href') || '').replace(/^#card-/, '');
+                const sourceCardEl = cardLink.closest('.content-card[data-id]');
+                const sourceCardId = sourceCardEl ? sourceCardEl.dataset.id : null;
+                const sourceSection = cardLink.closest('#hotCaseList') ? 'hotcase' : 'konten';
                 if (targetId) {
-                    navigateToContentCard(targetId);
+                    navigateToContentCard(targetId, sourceCardId, sourceSection);
                 }
             });
             document.getElementById('closeHargaModal').addEventListener('click', () => document.getElementById('hargaModal').classList.remove('active'));
