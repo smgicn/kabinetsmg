@@ -6449,6 +6449,14 @@
 
         let cardNavigationHistory = [];
 
+        function saveExpandedState() {
+            try {
+                const serialized = JSON.stringify(Array.from(state.expandedContentIds || []));
+                localStorage.setItem('KB1_expanded_contents', serialized);
+                sessionStorage.setItem('KB1_expanded_contents', serialized);
+            } catch (err) {}
+        }
+
         function updateCardBackBar(activeSectionOverride = null) {
             const bar = document.getElementById('cardBackFloatBar');
             const label = document.getElementById('backToPrevCardLabel');
