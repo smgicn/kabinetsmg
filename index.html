@@ -1541,22 +1541,65 @@
         .dark-mode .content-card .content-text [style*="background:#ffffff"],
         .dark-mode .content-card .content-text [style*="background-color:white"],
         .dark-mode .content-card .content-text [style*="background:white"],
-        .dark-mode .content-card .content-text [style*="background"],
-        .dark-mode #hotCaseList .content-text [style*="background"],
-        .dark-mode .content-details .content-text [style*="background"] {
+        .dark-mode .content-card .content-text [style*="background"]:not([data-cell-bg]),
+        .dark-mode #hotCaseList .content-text [style*="background"]:not([data-cell-bg]),
+        .dark-mode .content-details .content-text [style*="background"]:not([data-cell-bg]) {
             background-color: transparent !important;
             background: transparent !important;
         }
 
-        .dark-mode .content-text table th {
+        .dark-mode .content-text table th:not([data-cell-bg]) {
             background-color: var(--background-soft) !important;
             color: var(--text-primary) !important;
             border-color: var(--border) !important;
         }
 
-        .dark-mode .content-text table td {
+        .dark-mode .content-text table td:not([data-cell-bg]) {
             color: var(--text-primary) !important;
             border-color: var(--border) !important;
+        }
+
+        .content-text table th[data-cell-bg="red"], .content-text table td[data-cell-bg="red"],
+        #contentTextInput table th[data-cell-bg="red"], #contentTextInput table td[data-cell-bg="red"],
+        #contentSubjectInput table th[data-cell-bg="red"], #contentSubjectInput table td[data-cell-bg="red"] {
+            background-color: #fecaca !important;
+            color: #1e293b !important;
+        }
+        .content-text table th[data-cell-bg="yellow"], .content-text table td[data-cell-bg="yellow"],
+        #contentTextInput table th[data-cell-bg="yellow"], #contentTextInput table td[data-cell-bg="yellow"],
+        #contentSubjectInput table th[data-cell-bg="yellow"], #contentSubjectInput table td[data-cell-bg="yellow"] {
+            background-color: #fef08a !important;
+            color: #1e293b !important;
+        }
+        .content-text table th[data-cell-bg="green"], .content-text table td[data-cell-bg="green"],
+        #contentTextInput table th[data-cell-bg="green"], #contentTextInput table td[data-cell-bg="green"],
+        #contentSubjectInput table th[data-cell-bg="green"], #contentSubjectInput table td[data-cell-bg="green"] {
+            background-color: #bbf7d0 !important;
+            color: #1e293b !important;
+        }
+        .content-text table th[data-cell-bg="blue"], .content-text table td[data-cell-bg="blue"],
+        #contentTextInput table th[data-cell-bg="blue"], #contentTextInput table td[data-cell-bg="blue"],
+        #contentSubjectInput table th[data-cell-bg="blue"], #contentSubjectInput table td[data-cell-bg="blue"] {
+            background-color: #bfdbfe !important;
+            color: #1e293b !important;
+        }
+        .content-text table th[data-cell-bg="orange"], .content-text table td[data-cell-bg="orange"],
+        #contentTextInput table th[data-cell-bg="orange"], #contentTextInput table td[data-cell-bg="orange"],
+        #contentSubjectInput table th[data-cell-bg="orange"], #contentSubjectInput table td[data-cell-bg="orange"] {
+            background-color: #fed7aa !important;
+            color: #1e293b !important;
+        }
+        .content-text table th[data-cell-bg="purple"], .content-text table td[data-cell-bg="purple"],
+        #contentTextInput table th[data-cell-bg="purple"], #contentTextInput table td[data-cell-bg="purple"],
+        #contentSubjectInput table th[data-cell-bg="purple"], #contentSubjectInput table td[data-cell-bg="purple"] {
+            background-color: #e9d5ff !important;
+            color: #1e293b !important;
+        }
+        .content-text table th[data-cell-bg="gray"], .content-text table td[data-cell-bg="gray"],
+        #contentTextInput table th[data-cell-bg="gray"], #contentTextInput table td[data-cell-bg="gray"],
+        #contentSubjectInput table th[data-cell-bg="gray"], #contentSubjectInput table td[data-cell-bg="gray"] {
+            background-color: #e2e8f0 !important;
+            color: #1e293b !important;
         }
 
         /* Editor Dark Mode Styles for Content & Subject */
@@ -2964,7 +3007,59 @@
             display: flex;
             align-items: center;
             gap: 6px;
-            white-space: nowrap;
+            flex-wrap: wrap;
+        }
+
+        .table-toolbar-overlay {
+            max-width: calc(100vw - 16px);
+        }
+
+        .table-color-row {
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px solid var(--border, #e2e8f0);
+        }
+
+        .dark-mode .table-color-row {
+            border-top-color: #334155;
+        }
+
+        .table-color-scope-btn.active {
+            background: var(--primary, #2563eb) !important;
+            color: #ffffff !important;
+            border-color: var(--primary, #2563eb) !important;
+            font-weight: 600;
+        }
+
+        .table-color-swatch {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 1px solid rgba(15, 23, 42, 0.25);
+            cursor: pointer;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+
+        .table-color-swatch:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 2px var(--primary, #2563eb);
+        }
+
+        .table-color-swatch.reset-color {
+            background: var(--background, #ffffff);
+            color: var(--text-secondary, #475569);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .dark-mode .table-color-swatch.reset-color {
+            background: #0f172a;
+            color: #cbd5e1;
+            border-color: #64748b;
         }
 
         .table-toolbar-label {
@@ -4289,6 +4384,19 @@
                 </svg>
                 Hapus Tabel
             </button>
+        </div>
+        <div class="table-toolbar-content table-color-row">
+            <span class="table-toolbar-label">Warna:</span>
+            <button type="button" class="table-tool-btn table-color-scope-btn active" data-color-scope="cell" title="Warnai sel yang dipilih">Sel</button>
+            <button type="button" class="table-tool-btn table-color-scope-btn" data-color-scope="col" title="Warnai seluruh kolom ini">1 Kolom</button>
+            <button type="button" class="table-color-swatch" data-cell-color="red" style="background-color: #fecaca;" title="Merah"></button>
+            <button type="button" class="table-color-swatch" data-cell-color="yellow" style="background-color: #fef08a;" title="Kuning"></button>
+            <button type="button" class="table-color-swatch" data-cell-color="green" style="background-color: #bbf7d0;" title="Hijau"></button>
+            <button type="button" class="table-color-swatch" data-cell-color="blue" style="background-color: #bfdbfe;" title="Biru"></button>
+            <button type="button" class="table-color-swatch" data-cell-color="orange" style="background-color: #fed7aa;" title="Oranye"></button>
+            <button type="button" class="table-color-swatch" data-cell-color="purple" style="background-color: #e9d5ff;" title="Ungu"></button>
+            <button type="button" class="table-color-swatch" data-cell-color="gray" style="background-color: #e2e8f0;" title="Abu-abu"></button>
+            <button type="button" class="table-color-swatch reset-color" data-cell-color="none" title="Hapus Warna">✕</button>
         </div>
     </div>
 
@@ -9019,17 +9127,114 @@
                 }
                 tableToolbarOverlay.style.display = 'block';
 
-                let top = rect.top - 36;
+                let top = rect.top - ((tableToolbarOverlay.offsetHeight || 64) + 6);
                 let left = rect.left;
 
                 if (top < editorRect.top) {
                     top = Math.max(editorRect.top + 2, rect.top + 2);
                 }
 
+                const maxLeft = Math.max(8, window.innerWidth - (tableToolbarOverlay.offsetWidth || 320) - 8);
+                left = Math.max(8, Math.min(left, maxLeft));
+
                 tableToolbarOverlay.style.position = 'fixed';
                 tableToolbarOverlay.style.top = `${top}px`;
                 tableToolbarOverlay.style.left = `${left}px`;
                 tableToolbarOverlay.style.zIndex = '9999';
+            };
+
+            const TABLE_BASIC_COLORS = {
+                red: '#fecaca',
+                yellow: '#fef08a',
+                green: '#bbf7d0',
+                blue: '#bfdbfe',
+                orange: '#fed7aa',
+                purple: '#e9d5ff',
+                gray: '#e2e8f0'
+            };
+            let tableColorScope = 'cell';
+
+            const setCellBasicColor = (cell, colorKey) => {
+                if (!cell) return;
+                if (!colorKey || colorKey === 'none') {
+                    cell.removeAttribute('data-cell-bg');
+                    cell.style.backgroundColor = cell.tagName === 'TH' ? 'var(--background-soft, #f8fafc)' : '';
+                    cell.style.color = '';
+                } else if (TABLE_BASIC_COLORS[colorKey]) {
+                    cell.setAttribute('data-cell-bg', colorKey);
+                    cell.style.backgroundColor = TABLE_BASIC_COLORS[colorKey];
+                }
+            };
+
+            const getCellLogicalSpan = (row, targetCell) => {
+                let colCursor = 0;
+                for (let i = 0; i < row.cells.length; i++) {
+                    const c = row.cells[i];
+                    const span = parseInt(c.getAttribute('colspan') || '1', 10);
+                    if (c === targetCell) {
+                        return [colCursor, colCursor + span - 1];
+                    }
+                    colCursor += span;
+                }
+                return null;
+            };
+
+            const applyTableCellColor = (colorKey) => {
+                let activeTable = currentActiveTable;
+                let activeCell = currentActiveCell;
+                const sel = window.getSelection();
+                const selectedCells = [];
+
+                if (sel && sel.rangeCount > 0) {
+                    const range = sel.getRangeAt(0);
+                    let node = range.commonAncestorContainer;
+                    if (node.nodeType === Node.TEXT_NODE) node = node.parentElement;
+                    if (!activeTable && node) activeTable = node.closest('table');
+                    if (!activeCell && node) {
+                        let startEl = range.startContainer.nodeType === Node.TEXT_NODE ? range.startContainer.parentElement : range.startContainer;
+                        activeCell = startEl ? startEl.closest('td, th') : null;
+                    }
+                    if (activeTable) {
+                        activeTable.querySelectorAll('td, th').forEach(c => {
+                            try {
+                                if (range.intersectsNode(c)) selectedCells.push(c);
+                            } catch (err) {}
+                        });
+                    }
+                }
+
+                if (!activeTable || (!activeCell && selectedCells.length === 0)) {
+                    alert('Silakan klik pada sel/kolom tabel yang ingin diberi warna terlebih dahulu.');
+                    return;
+                }
+
+                if (tableColorScope === 'col') {
+                    const refCell = activeCell || selectedCells[0];
+                    const refRow = refCell.closest('tr');
+                    const targetSpan = getCellLogicalSpan(refRow, refCell);
+                    if (!targetSpan) return;
+                    const [targetStart, targetEnd] = targetSpan;
+
+                    Array.from(activeTable.rows).forEach(row => {
+                        let colCursor = 0;
+                        Array.from(row.cells).forEach(cell => {
+                            const span = parseInt(cell.getAttribute('colspan') || '1', 10);
+                            const cellStart = colCursor;
+                            const cellEnd = colCursor + span - 1;
+                            if (cellStart <= targetEnd && cellEnd >= targetStart) {
+                                setCellBasicColor(cell, colorKey);
+                            }
+                            colCursor += span;
+                        });
+                    });
+                } else {
+                    const targets = selectedCells.length > 0 ? selectedCells : [activeCell];
+                    targets.forEach(cell => setCellBasicColor(cell, colorKey));
+                }
+
+                currentActiveTable = activeTable;
+                currentActiveCell = activeCell || selectedCells[0];
+                updateTableToolbarPos();
             };
 
             const handleTableAction = (action) => {
@@ -9268,6 +9473,23 @@
                     e.preventDefault();
                 });
                 tableToolbarOverlay.addEventListener('click', (e) => {
+                    const scopeBtn = e.target.closest('[data-color-scope]');
+                    if (scopeBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        tableColorScope = scopeBtn.dataset.colorScope === 'col' ? 'col' : 'cell';
+                        tableToolbarOverlay.querySelectorAll('[data-color-scope]').forEach(b => {
+                            b.classList.toggle('active', b === scopeBtn);
+                        });
+                        return;
+                    }
+                    const colorBtn = e.target.closest('[data-cell-color]');
+                    if (colorBtn) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        applyTableCellColor(colorBtn.dataset.cellColor);
+                        return;
+                    }
                     const btn = e.target.closest('[data-table-action]');
                     if (btn) {
                         e.preventDefault();
