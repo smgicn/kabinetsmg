@@ -1735,8 +1735,8 @@
         }
 
         .content-card.materi-outbound:not(.status-tidak-berlaku) {
-            border: 1px solid transparent;
-            background: #FFB3BA !important;
+            border: 2px solid #D42477;
+            background: #FAD0E3 !important;
             --text-primary: #1e293b;
             --text-secondary: #334155;
             --text-muted: #475569;
@@ -1746,7 +1746,7 @@
 
         .content-card.materi-outbound:hover {
             transform: translateY(-5px);
-            box-shadow: 0 12px 28px rgba(22, 163, 74, 0.28);
+            box-shadow: 0 12px 28px rgba(212, 36, 119, 0.28);
         }
 
         .content-card.materi-backoffice:not(.status-tidak-berlaku) {
@@ -1842,7 +1842,10 @@
             border: 1px solid var(--border);
         }
 
-        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku),
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) {
+            border: 2px solid #D42477;
+        }
+
         .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) {
             border: 1px solid transparent;
         }
