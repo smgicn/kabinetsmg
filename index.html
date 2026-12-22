@@ -1724,9 +1724,9 @@
             box-shadow: 0 8px 24px rgba(239, 68, 68, 0.25) !important;
         }
 
-        /* Materi Card Line Colors & Hover Floating Effects */
-        .content-card.materi-semua {
-            border: 2px solid #000000 !important;
+        /* Materi Card Colors & Hover Floating Effects */
+        .content-card.materi-semua:not(.status-tidak-berlaku) {
+            border: 1px solid var(--border);
         }
 
         .content-card.materi-semua:hover {
@@ -1734,8 +1734,14 @@
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
         }
 
-        .content-card.materi-outbound {
-            border: 2px solid #16a34a !important;
+        .content-card.materi-outbound:not(.status-tidak-berlaku) {
+            border: 1px solid transparent;
+            background: #FFB3BA !important;
+            --text-primary: #1e293b;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+            --background-soft: rgba(255, 255, 255, 0.65);
+            --border: rgba(30, 41, 59, 0.22);
         }
 
         .content-card.materi-outbound:hover {
@@ -1743,13 +1749,67 @@
             box-shadow: 0 12px 28px rgba(22, 163, 74, 0.28);
         }
 
-        .content-card.materi-backoffice {
-            border: 2px solid #2563eb !important;
+        .content-card.materi-backoffice:not(.status-tidak-berlaku) {
+            border: 1px solid transparent;
+            background: #B8E2F5 !important;
+            --text-primary: #1e293b;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+            --background-soft: rgba(255, 255, 255, 0.65);
+            --border: rgba(30, 41, 59, 0.22);
         }
 
         .content-card.materi-backoffice:hover {
             transform: translateY(-5px);
             box-shadow: 0 12px 28px rgba(37, 99, 235, 0.28);
+        }
+
+        .content-card.materi-outbound:not(.status-tidak-berlaku) .content-materi-tag.materi-outbound,
+        .content-card.materi-outbound:not(.status-tidak-berlaku) .content-status.berlaku,
+        .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-status.berlaku {
+            background: rgba(255, 255, 255, 0.85);
+            color: #15803d;
+        }
+
+        .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-materi-tag.materi-backoffice {
+            background: rgba(255, 255, 255, 0.85);
+            color: #1d4ed8;
+        }
+
+        .content-card.materi-outbound:not(.status-tidak-berlaku) .content-pin-badge,
+        .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-pin-badge {
+            background: rgba(255, 255, 255, 0.88) !important;
+        }
+
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .content-text table th:not([data-cell-bg]),
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .content-text table td:not([data-cell-bg]),
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-text table th:not([data-cell-bg]),
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-text table td:not([data-cell-bg]) {
+            border-color: #475569 !important;
+            color: #1e293b !important;
+        }
+
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .content-text a[data-card-link],
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .content-text a[href^="#card-"],
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .internal-card-link,
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-text a[data-card-link],
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .content-text a[href^="#card-"],
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .internal-card-link {
+            color: #1d4ed8 !important;
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .btn-back-prev-card,
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .btn-back-prev-card {
+            background: rgba(255, 255, 255, 0.72);
+            color: #1d4ed8;
+            border-color: rgba(37, 99, 235, 0.45);
+        }
+
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku) .btn-back-prev-card:hover,
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) .btn-back-prev-card:hover {
+            background: #2563eb;
+            color: #ffffff;
         }
 
         .content-materi-tag {
@@ -1778,8 +1838,13 @@
             border: 1px solid #2563eb;
         }
 
-        .dark-mode .content-card.materi-semua {
-            border: 2px solid #ffffff !important;
+        .dark-mode .content-card.materi-semua:not(.status-tidak-berlaku) {
+            border: 1px solid var(--border);
+        }
+
+        .dark-mode .content-card.materi-outbound:not(.status-tidak-berlaku),
+        .dark-mode .content-card.materi-backoffice:not(.status-tidak-berlaku) {
+            border: 1px solid transparent;
         }
 
         .dark-mode .content-card.materi-semua:hover {
@@ -4092,15 +4157,15 @@
                         <div style="display: flex; gap: 16px; flex-wrap: wrap;">
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="radio" name="contentMateri" value="semua" checked>
-                                <span style="font-weight: 600; color: #000000;">Untuk Semua (Garis Hitam)</span>
+                                <span style="font-weight: 600; color: #000000;">Untuk Semua</span>
                             </label>
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="radio" name="contentMateri" value="outbound">
-                                <span style="font-weight: 600; color: #16a34a;">Outbound (Garis Hijau)</span>
+                                <span style="font-weight: 600; color: #16a34a;">Outbound</span>
                             </label>
                             <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                                 <input type="radio" name="contentMateri" value="back_office">
-                                <span style="font-weight: 600; color: #2563eb;">Back Office (Garis Biru)</span>
+                                <span style="font-weight: 600; color: #2563eb;">Back Office</span>
                             </label>
                         </div>
                     </div>
